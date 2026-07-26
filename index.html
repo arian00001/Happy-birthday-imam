@@ -1,0 +1,959 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Imam — Birthday Monograph</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400;1,600&family=Inter:wght@300;400;500;600&family=Manrope:wght@200;300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Canvas Confetti CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    
+    <!-- Lucide Icons CDN -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            bg: '#FFF5F7',
+                            secondary: '#F5D0D7',
+                            accent: '#C08497',
+                            dark: '#1F2937',
+                            muted: '#6B7280',
+                            champagne: '#E8D5B5',
+                            rosegold: '#B76E79',
+                        }
+                    },
+                    fontFamily: {
+                        serif: ['"Cormorant Garamond"', 'serif'],
+                        sans: ['"Manrope"', 'sans-serif'],
+                        ui: ['"Inter"', 'sans-serif'],
+                    },
+                    animation: {
+                        'aurora': 'aurora 20s ease-in-out infinite alternate',
+                        'spin-slow': 'spin 30s linear infinite',
+                        'float-gentle': 'floatGentle 6s ease-in-out infinite',
+                        'pulse-subtle': 'pulseSubtle 4s ease-in-out infinite',
+                        'ribbon-float': 'ribbonFloat 8s ease-in-out infinite alternate',
+                    },
+                    keyframes: {
+                        aurora: {
+                            '0%': { transform: 'rotate(0deg) scale(1) translate(0px, 0px)' },
+                            '50%': { transform: 'rotate(180deg) scale(1.15) translate(30px, -20px)' },
+                            '100%': { transform: 'rotate(360deg) scale(1) translate(0px, 0px)' },
+                        },
+                        floatGentle: {
+                            '0%, 100%': { transform: 'translateY(0px) rotate(0deg)' },
+                            '50%': { transform: 'translateY(-14px) rotate(2deg)' },
+                        },
+                        pulseSubtle: {
+                            '0%, 100%': { opacity: '0.4', transform: 'scale(1)' },
+                            '50%': { opacity: '1', transform: 'scale(1.03)' },
+                        },
+                        ribbonFloat: {
+                            '0%': { transform: 'translateY(0) rotate(0deg) scale(1)' },
+                            '100%': { transform: 'translateY(-25px) rotate(6deg) scale(1.05)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Modern Noise Texture Overlay */
+        .grain-overlay {
+            position: fixed;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: url("data:image/svg+xml,%3Csvg viewBox='0 0 400 400' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.035'/%3E%3C/svg%3E");
+            pointer-events: none;
+            z-index: 99;
+        }
+
+        body {
+            background-color: #FFF5F7;
+            color: #1F2937;
+            overflow-x: hidden;
+            cursor: default;
+        }
+
+        /* Glassmorphism 2.0 */
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.65);
+            backdrop-filter: blur(20px) saturate(180%);
+            -webkit-backdrop-filter: blur(20px) saturate(180%);
+            border: 1px solid rgba(255, 255, 255, 0.85);
+            box-shadow: 0 30px 60px -15px rgba(192, 132, 151, 0.12),
+                        0 10px 20px -10px rgba(0, 0, 0, 0.03);
+        }
+
+        .glass-panel-interactive {
+            transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1),
+                        box-shadow 0.6s cubic-bezier(0.16, 1, 0.3, 1),
+                        border-color 0.6s ease,
+                        background 0.6s ease;
+            transform-style: preserve-3d;
+        }
+
+        .glass-panel-interactive:hover {
+            background: rgba(255, 255, 255, 0.82);
+            border-color: rgba(255, 255, 255, 1);
+            box-shadow: 0 40px 80px -20px rgba(192, 132, 151, 0.22),
+                        0 0 0 1px rgba(192, 132, 151, 0.2);
+        }
+
+        /* Custom Sheen Effect */
+        .glass-sheen {
+            position: relative;
+            overflow: hidden;
+        }
+        .glass-sheen::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(
+                60deg,
+                transparent 30%,
+                rgba(255, 255, 255, 0.4) 50%,
+                transparent 70%
+            );
+            transform: rotate(30deg) translateY(-100%);
+            transition: transform 0.8s ease;
+            pointer-events: none;
+        }
+        .glass-sheen:hover::after {
+            transform: rotate(30deg) translateY(100%);
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #FFF5F7;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #F5D0D7;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #C08497;
+        }
+
+        /* Animated Line Drawing */
+        .draw-path {
+            stroke-dasharray: 1000;
+            stroke-dashoffset: 1000;
+            animation: drawLine 3s ease forwards;
+        }
+        @keyframes drawLine {
+            to { stroke-dashoffset: 0; }
+        }
+
+        /* Custom Dual Cursor */
+        #cursor-dot, #cursor-blur {
+            pointer-events: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            transform: translate(-50%, -50%);
+            border-radius: 50%;
+            z-index: 100;
+            transition: transform 0.1s ease-out, opacity 0.3s ease;
+        }
+        #cursor-dot {
+            width: 8px;
+            height: 8px;
+            background-color: #C08497;
+        }
+        #cursor-blur {
+            width: 40px;
+            height: 40px;
+            border: 1px solid rgba(192, 132, 151, 0.4);
+            background: rgba(245, 208, 215, 0.2);
+            backdrop-filter: blur(2px);
+            transition: width 0.3s, height 0.3s, background 0.3s, border 0.3s;
+        }
+
+        /* Hide cursor on touch devices */
+        @media (hover: none) and (pointer: coarse) {
+            #cursor-dot, #cursor-blur { display: none; }
+        }
+
+        /* Text reveal utility */
+        .reveal-text-mask {
+            overflow: hidden;
+            display: inline-block;
+            vertical-align: bottom;
+        }
+        .reveal-text-child {
+            display: inline-block;
+            transform: translateY(110%);
+            transition: transform 1.2s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .reveal-active .reveal-text-child {
+            transform: translateY(0%);
+        }
+
+        /* Magnetic Button Effect container */
+        .magnetic-wrap {
+            display: inline-block;
+            position: relative;
+        }
+    </style>
+</head>
+<body class="relative min-h-screen font-sans selection:bg-brand-secondary selection:text-brand-dark">
+
+    <!-- AUDIO ELEMENT (Hindi Birthday Song Track) -->
+    <audio id="bgSong" loop preload="auto">
+        <source src="https://raw.githubusercontent.com/arian00001/mp3-hosting/main/Happy Birthday To You Ji - Funny Hindi Birthday Song (Part 1) - Funzoa Mimi Teddy_ Krsna Solo(MP3_160K).mp3" type="audio/mpeg">
+    </audio>
+
+    <!-- NOISE OVERLAY -->
+    <div class="grain-overlay"></div>
+
+    <!-- CUSTOM CURSOR -->
+    <div id="cursor-dot"></div>
+    <div id="cursor-blur"></div>
+
+    <!-- PRELOADER SCREEN -->
+    <div id="preloader" class="fixed inset-0 z-[100] bg-brand-bg flex flex-col items-center justify-center transition-opacity duration-1000">
+        <div class="relative flex flex-col items-center">
+            <!-- Monogram Logo -->
+            <div class="w-16 h-16 rounded-full border border-brand-accent/30 flex items-center justify-center mb-8 relative">
+                <span class="font-serif text-2xl text-brand-accent italic font-semibold">I</span>
+                <svg class="absolute inset-0 w-full h-full -rotate-90" viewBox="0 0 100 100">
+                    <circle cx="50" cy="50" r="48" fill="none" stroke="#C08497" stroke-width="2" stroke-dasharray="301.59" id="preloader-circle" stroke-dashoffset="301.59" stroke-linecap="round"/>
+                </svg>
+            </div>
+            <p class="font-ui text-xs uppercase tracking-[0.3em] text-brand-accent font-medium mb-2">Curating Experience</p>
+            <div id="loader-percent" class="font-serif italic text-3xl text-brand-dark">0%</div>
+            <p class="mt-4 text-xs font-ui text-brand-muted tracking-widest uppercase opacity-75">Touch anywhere to enable music</p>
+        </div>
+    </div>
+
+    <!-- CANVAS BACKGROUND (PULSING MESH & PARTICLES) -->
+    <canvas id="ambientCanvas" class="fixed inset-0 pointer-events-none z-0"></canvas>
+
+    <!-- FLOATING VECTOR BOTANICAL & RIBBON ACCENTS -->
+    <div class="fixed inset-0 pointer-events-none z-1 overflow-hidden">
+        <!-- Floating Floral Line Art Left Top -->
+        <svg class="absolute -top-10 -left-10 w-80 h-80 text-brand-accent/15 animate-float-gentle" viewBox="0 0 200 200" fill="none" stroke="currentColor" stroke-width="0.75">
+            <path d="M40,160 Q70,90 120,80 T180,20 M120,80 Q90,50 60,60 M120,80 Q150,110 140,150" />
+            <circle cx="180" cy="20" r="4" fill="currentColor" opacity="0.3"/>
+            <circle cx="60" cy="60" r="3" fill="currentColor" opacity="0.3"/>
+            <circle cx="140" cy="150" r="3" fill="currentColor" opacity="0.3"/>
+        </svg>
+
+        <!-- Floating Floral Line Art Right Mid -->
+        <svg class="absolute top-[45%] -right-16 w-96 h-96 text-brand-accent/10 animate-ribbon-float" viewBox="0 0 300 300" fill="none" stroke="currentColor" stroke-width="0.75">
+            <path d="M50,250 C120,200 80,100 200,80 C260,60 280,120 220,180 C160,240 100,180 180,120" />
+            <circle cx="200" cy="80" r="5" fill="currentColor" opacity="0.2"/>
+        </svg>
+
+        <!-- Ribbon Curve Bottom Left -->
+        <svg class="absolute bottom-10 -left-20 w-[30rem] h-[30rem] text-brand-secondary/40 animate-aurora opacity-70" viewBox="0 0 400 400" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path d="M-50,200 C100,100 200,350 450,150" stroke-dasharray="6 6"/>
+        </svg>
+    </div>
+
+    <!-- TOP ELEGANT NAVIGATION / HEADER -->
+    <header class="fixed top-0 left-0 right-0 z-50 px-6 sm:px-12 py-6 flex items-center justify-between pointer-events-none">
+        <div class="pointer-events-auto flex items-center gap-3">
+            <a href="#" class="font-serif italic text-2xl font-bold tracking-tight text-brand-dark hover:opacity-80 transition-opacity">
+                Imam<span class="text-brand-accent font-sans not-italic text-xs ml-1 font-semibold uppercase tracking-widest">.XXIV</span>
+            </a>
+        </div>
+
+        <div class="pointer-events-auto flex items-center gap-4">
+            <!-- Audio Toggle -->
+            <button id="audioControlBtn" class="glass-panel px-4 py-2 rounded-full flex items-center gap-3 hover:bg-white transition-all shadow-sm text-xs font-ui uppercase tracking-wider text-brand-dark group">
+                <span class="relative flex h-2 w-2">
+                  <span id="audioPing" class="animate-ping absolute inline-flex h-full w-full rounded-full bg-brand-accent opacity-75 hidden"></span>
+                  <span id="audioDot" class="relative inline-flex rounded-full h-2 w-2 bg-brand-accent/40"></span>
+                </span>
+                <span id="audioLabel">Play Song</span>
+                <i data-lucide="music" class="w-3.5 h-3.5 text-brand-accent group-hover:scale-110 transition-transform"></i>
+            </button>
+        </div>
+    </header>
+
+    <!-- MAIN SCROLLABLE CONTAINER -->
+    <main id="mainContainer" class="relative z-10 max-w-6xl mx-auto px-6 sm:px-10 lg:px-12 pt-28 sm:pt-36 pb-32 space-y-36 sm:space-y-48">
+
+        <!-- HERO SECTION -->
+        <section class="min-h-[80vh] flex flex-col justify-center items-center text-center relative">
+            
+            <!-- Featured Avatar Portrait -->
+            <div class="relative mb-6 group cursor-pointer" onclick="openLightbox('https://i.ibb.co.com/PsPFcN0p/FB-IMG-1785087282871.jpg', 'Imam — Birthday Portrait')">
+                <div class="w-28 h-28 sm:w-36 sm:h-36 rounded-full p-1.5 glass-panel shadow-2xl relative z-10 transition-transform duration-500 group-hover:scale-105 border border-white">
+                    <img src="https://i.ibb.co.com/PsPFcN0p/FB-IMG-1785087282871.jpg" alt="Imam" class="w-full h-full object-cover rounded-full shadow-inner" onerror="this.src='https://placehold.co/300x300/F5D0D7/1F2937?text=Imam'">
+                </div>
+                <div class="absolute -inset-2 bg-gradient-to-r from-brand-accent/40 to-brand-secondary/40 rounded-full blur-xl opacity-60 group-hover:opacity-100 transition-opacity"></div>
+            </div>
+
+            <!-- Minimal SVG Badge -->
+            <div class="inline-flex items-center gap-3 px-5 py-2 rounded-full glass-panel text-brand-accent text-xs font-ui uppercase tracking-[0.2em] mb-10 shadow-sm border border-white/80 animate-float-gentle">
+                <svg class="w-3.5 h-3.5 text-brand-accent fill-brand-accent/20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+                </svg>
+                <span>An Edition of Joy & Honor</span>
+                <svg class="w-3.5 h-3.5 text-brand-accent fill-brand-accent/20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+                </svg>
+            </div>
+
+            <!-- Editorial Main Title -->
+            <h1 class="font-serif text-5xl sm:text-7xl md:text-8xl lg:text-9xl font-light text-brand-dark tracking-tight leading-[0.95] mb-8">
+                <span class="reveal-text-mask"><span class="reveal-text-child font-normal">Happy Birthday,</span></span> <br/>
+                <span class="reveal-text-mask"><span class="reveal-text-child italic font-semibold text-brand-accent">Imam</span></span>
+            </h1>
+
+            <!-- Subtitle -->
+            <p class="max-w-xl text-base sm:text-xl text-brand-dark/70 font-sans font-light leading-relaxed mb-12 px-4">
+                Wishing you a year filled with happiness, success, unforgettable memories, and beautiful new beginnings.
+            </p>
+
+            <!-- Call to Action Buttons -->
+            <div class="flex flex-col sm:flex-row items-center justify-center gap-5 w-full sm:w-auto">
+                <div class="magnetic-wrap">
+                    <a href="#letterSection" onclick="smoothScroll('letterSection')" class="magnetic-btn w-full sm:w-auto glass-panel bg-brand-dark text-white hover:bg-brand-accent px-9 py-4 rounded-full font-ui text-xs font-medium uppercase tracking-[0.18em] transition-all duration-500 flex items-center justify-center gap-3 shadow-xl hover:shadow-2xl hover:shadow-brand-accent/20 border border-brand-dark">
+                        <span>Open Birthday Letter</span>
+                        <i data-lucide="arrow-down-right" class="w-4 h-4"></i>
+                    </a>
+                </div>
+                <div class="magnetic-wrap">
+                    <a href="#gallerySection" onclick="smoothScroll('gallerySection')" class="magnetic-btn w-full sm:w-auto glass-panel hover:bg-white px-9 py-4 rounded-full font-ui text-xs font-medium uppercase tracking-[0.18em] text-brand-dark transition-all duration-500 flex items-center justify-center gap-2 border border-white/80">
+                        <span>Explore Gallery</span>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Decorative Thin Line Divider with SVG Diamond -->
+            <div class="mt-24 w-full max-w-xs flex items-center justify-center gap-4 opacity-40">
+                <div class="h-[1px] bg-brand-accent flex-1"></div>
+                <svg class="w-3 h-3 text-brand-accent" viewBox="0 0 24 24" fill="currentColor">
+                    <rect x="6" y="6" width="12" height="12" transform="rotate(45 12 12)"/>
+                </svg>
+                <div class="h-[1px] bg-brand-accent flex-1"></div>
+            </div>
+        </section>
+
+        <!-- BIRTHDAY LETTER SECTION -->
+        <section id="letterSection" class="scroll-mt-32">
+            <div class="glass-panel glass-sheen glass-panel-interactive rounded-[2.5rem] p-8 sm:p-16 relative overflow-hidden">
+                
+                <!-- Background Subtle Vector Glow -->
+                <div class="absolute -top-24 -right-24 w-80 h-80 bg-brand-secondary/40 rounded-full blur-3xl pointer-events-none"></div>
+
+                <div class="text-center max-w-2xl mx-auto mb-12">
+                    <span class="font-ui text-xs uppercase tracking-[0.25em] text-brand-accent font-semibold">Personal Dedication</span>
+                    <h2 class="font-serif text-3xl sm:text-5xl font-normal text-brand-dark mt-2">A Note for You</h2>
+                </div>
+
+                <!-- SVG Gift Box Unwrapping Trigger -->
+                <div id="giftContainer" class="flex flex-col items-center justify-center my-8">
+                    <button id="openGiftBtn" onclick="revealLetter()" class="group relative flex flex-col items-center focus:outline-none">
+                        
+                        <!-- Custom SVG Gift Box Illustration -->
+                        <div class="w-36 h-36 sm:w-44 sm:h-44 glass-panel rounded-3xl relative flex items-center justify-center group-hover:scale-105 transition-transform duration-500 border border-white/90 shadow-2xl">
+                            
+                            <!-- SVG Gift Illustration -->
+                            <svg class="w-24 h-24 text-brand-accent transition-transform duration-700 group-hover:rotate-6" viewBox="0 0 100 100" fill="none" stroke="currentColor">
+                                <!-- Box Base -->
+                                <rect x="20" y="45" width="60" height="40" rx="4" fill="#F5D0D7" fill-opacity="0.5" stroke="#C08497" stroke-width="1.5"/>
+                                <!-- Box Lid -->
+                                <rect x="16" y="35" width="68" height="12" rx="2" fill="#FFF5F7" stroke="#C08497" stroke-width="1.5"/>
+                                <!-- Vertical Ribbon -->
+                                <rect x="46" y="35" width="8" height="50" fill="#C08497" opacity="0.8"/>
+                                <!-- Horizontal Ribbon -->
+                                <rect x="20" y="60" width="60" height="8" fill="#C08497" opacity="0.8"/>
+                                <!-- Bow Left -->
+                                <path d="M50,35 C35,20 20,30 50,35" fill="#C08497" opacity="0.9"/>
+                                <!-- Bow Right -->
+                                <path d="M50,35 C65,20 80,30 50,35" fill="#C08497" opacity="0.9"/>
+                                <!-- Sparkle center -->
+                                <circle cx="50" cy="35" r="3" fill="#FFF5F7"/>
+                            </svg>
+
+                            <!-- Ambient Pulse Ring -->
+                            <div class="absolute inset-0 rounded-3xl border border-brand-accent/30 animate-ping opacity-25"></div>
+                        </div>
+
+                        <span class="mt-8 px-8 py-3.5 rounded-full bg-brand-dark text-white font-ui text-xs uppercase tracking-[0.2em] font-medium shadow-xl group-hover:bg-brand-accent transition-colors duration-300 flex items-center gap-3">
+                            <svg class="w-4 h-4 text-brand-secondary" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+                            </svg>
+                            Tap to Unseal Letter
+                        </span>
+                    </button>
+                </div>
+
+                <!-- Typewriter Letter Content (Hidden initial state) -->
+                <div id="letterBody" class="hidden max-w-2xl mx-auto bg-white/70 rounded-2xl p-8 sm:p-12 shadow-sm border border-white/90 relative">
+                    <!-- Top Floral Watermark SVG -->
+                    <svg class="absolute top-6 right-6 w-16 h-16 text-brand-accent/15" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="1">
+                        <circle cx="50" cy="50" r="40"/>
+                        <path d="M50,10 Q50,50 90,50 Q50,50 50,90 Q50,50 10,50 Q50,50 50,10 Z"/>
+                    </svg>
+
+                    <div id="typewriterText" class="font-serif text-slate-800 text-lg sm:text-2xl leading-relaxed font-normal whitespace-pre-line"></div>
+
+                    <!-- Sign-off Block -->
+                    <div id="letterSignature" class="mt-10 pt-8 border-t border-brand-secondary/40 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-6 opacity-0 transition-opacity duration-1000">
+                        <div>
+                            <p class="font-ui text-[10px] uppercase tracking-[0.25em] text-brand-muted font-semibold">Warmest Regards,</p>
+                            <p class="font-serif italic text-3xl text-brand-accent font-semibold mt-1">With Gratitude</p>
+                        </div>
+                        <button onclick="triggerConfettiBurst()" class="px-6 py-3 rounded-full bg-brand-bg hover:bg-brand-secondary text-brand-dark font-ui text-xs font-semibold uppercase tracking-wider transition-colors border border-brand-secondary flex items-center gap-2">
+                            <i data-lucide="sparkles" class="w-3.5 h-3.5 text-brand-accent"></i>
+                            Celebrate Again
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- MEMORY GALLERY -->
+        <section id="gallerySection" class="scroll-mt-32">
+            <div class="text-center max-w-xl mx-auto mb-16">
+                <span class="font-ui text-xs uppercase tracking-[0.25em] text-brand-accent font-semibold">Visual Archives</span>
+                <h2 class="font-serif text-3xl sm:text-5xl font-normal text-brand-dark mt-2">Moments & Milestones</h2>
+                <p class="text-brand-muted font-sans text-sm sm:text-base mt-3 font-light">
+                    A curated collection of timeless memories, cherished milestones, and celebrated moments.
+                </p>
+            </div>
+
+            <!-- 4-Photo Memory Grid -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                
+                <!-- Photo Card 1 -->
+                <div class="glass-panel glass-panel-interactive rounded-3xl p-4 border border-white/90 group cursor-pointer" onclick="openLightbox('https://i.ibb.co.com/PsPFcN0p/FB-IMG-1785087282871.jpg', 'Chapter I — Joyous Moments')">
+                    <div class="relative h-80 w-full rounded-2xl overflow-hidden bg-brand-secondary/20 mb-4 border border-white/60">
+                        <img src="https://i.ibb.co.com/PsPFcN0p/FB-IMG-1785087282871.jpg" alt="Imam Memory 1" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" onerror="this.src='https://placehold.co/400x500/F5D0D7/1F2937?text=Imam+1'">
+                        <div class="absolute inset-0 bg-gradient-to-t from-brand-dark/70 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 flex items-end p-5">
+                            <span class="text-white font-ui text-xs uppercase tracking-widest flex items-center gap-2">
+                                <i data-lucide="maximize-2" class="w-3.5 h-3.5"></i> Expand Photo
+                            </span>
+                        </div>
+                    </div>
+                    <div class="px-2">
+                        <span class="font-ui text-[10px] uppercase tracking-widest text-brand-accent font-semibold">01 / Memory</span>
+                        <h3 class="font-serif text-xl text-brand-dark font-normal mt-0.5">Joyous Moments</h3>
+                    </div>
+                </div>
+
+                <!-- Photo Card 2 -->
+                <div class="glass-panel glass-panel-interactive rounded-3xl p-4 border border-white/90 group cursor-pointer lg:-translate-y-3" onclick="openLightbox('https://i.ibb.co.com/xtNG2QNs/FB-IMG-1785087273374.jpg', 'Chapter II — Quiet Elegance')">
+                    <div class="relative h-80 w-full rounded-2xl overflow-hidden bg-brand-secondary/20 mb-4 border border-white/60">
+                        <img src="https://i.ibb.co.com/xtNG2QNs/FB-IMG-1785087273374.jpg" alt="Imam Memory 2" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" onerror="this.src='https://placehold.co/400x500/F5D0D7/1F2937?text=Imam+2'">
+                        <div class="absolute inset-0 bg-gradient-to-t from-brand-dark/70 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 flex items-end p-5">
+                            <span class="text-white font-ui text-xs uppercase tracking-widest flex items-center gap-2">
+                                <i data-lucide="maximize-2" class="w-3.5 h-3.5"></i> Expand Photo
+                            </span>
+                        </div>
+                    </div>
+                    <div class="px-2">
+                        <span class="font-ui text-[10px] uppercase tracking-widest text-brand-accent font-semibold">02 / Memory</span>
+                        <h3 class="font-serif text-xl text-brand-dark font-normal mt-0.5">Quiet Elegance</h3>
+                    </div>
+                </div>
+
+                <!-- Photo Card 3 -->
+                <div class="glass-panel glass-panel-interactive rounded-3xl p-4 border border-white/90 group cursor-pointer" onclick="openLightbox('https://i.ibb.co.com/rRR4R2LY/FB-IMG-1785087268257.jpg', 'Chapter III — Cherished Times')">
+                    <div class="relative h-80 w-full rounded-2xl overflow-hidden bg-brand-secondary/20 mb-4 border border-white/60">
+                        <img src="https://i.ibb.co.com/rRR4R2LY/FB-IMG-1785087268257.jpg" alt="Imam Memory 3" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" onerror="this.src='https://placehold.co/400x500/F5D0D7/1F2937?text=Imam+3'">
+                        <div class="absolute inset-0 bg-gradient-to-t from-brand-dark/70 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 flex items-end p-5">
+                            <span class="text-white font-ui text-xs uppercase tracking-widest flex items-center gap-2">
+                                <i data-lucide="maximize-2" class="w-3.5 h-3.5"></i> Expand Photo
+                            </span>
+                        </div>
+                    </div>
+                    <div class="px-2">
+                        <span class="font-ui text-[10px] uppercase tracking-widest text-brand-accent font-semibold">03 / Memory</span>
+                        <h3 class="font-serif text-xl text-brand-dark font-normal mt-0.5">Cherished Times</h3>
+                    </div>
+                </div>
+
+                <!-- Photo Card 4 -->
+                <div class="glass-panel glass-panel-interactive rounded-3xl p-4 border border-white/90 group cursor-pointer lg:-translate-y-3" onclick="openLightbox('https://i.ibb.co.com/1YZqJNYP/FB-IMG-1785087252502.jpg', 'Chapter IV — Bright Horizon')">
+                    <div class="relative h-80 w-full rounded-2xl overflow-hidden bg-brand-secondary/20 mb-4 border border-white/60">
+                        <img src="https://i.ibb.co.com/1YZqJNYP/FB-IMG-1785087252502.jpg" alt="Imam Memory 4" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" onerror="this.src='https://placehold.co/400x500/F5D0D7/1F2937?text=Imam+4'">
+                        <div class="absolute inset-0 bg-gradient-to-t from-brand-dark/70 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 flex items-end p-5">
+                            <span class="text-white font-ui text-xs uppercase tracking-widest flex items-center gap-2">
+                                <i data-lucide="maximize-2" class="w-3.5 h-3.5"></i> Expand Photo
+                            </span>
+                        </div>
+                    </div>
+                    <div class="px-2">
+                        <span class="font-ui text-[10px] uppercase tracking-widest text-brand-accent font-semibold">04 / Memory</span>
+                        <h3 class="font-serif text-xl text-brand-dark font-normal mt-0.5">Bright Horizon</h3>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- WISHES TIMELINE SECTION -->
+        <section id="timelineSection" class="scroll-mt-32">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
+                
+                <!-- Left Sticky Header Block -->
+                <div class="lg:col-span-5 space-y-6 lg:sticky lg:top-36">
+                    <span class="font-ui text-xs uppercase tracking-[0.25em] text-brand-accent font-semibold">Reflections</span>
+                    <h2 class="font-serif text-4xl sm:text-6xl font-normal text-brand-dark leading-tight">
+                        Wishes for <br/>
+                        <span class="italic text-brand-accent">The Future</span>
+                    </h2>
+                    <p class="text-brand-muted font-sans text-sm leading-relaxed font-light max-w-md">
+                        Every revolution around the sun is a quiet milestone. May these core blessings accompany your upcoming voyage.
+                    </p>
+
+                    <!-- SVG Geometric Motif -->
+                    <div class="pt-6">
+                        <svg class="w-24 h-24 text-brand-accent/30" viewBox="0 0 100 100" fill="none" stroke="currentColor">
+                            <circle cx="50" cy="50" r="45" stroke-width="0.5"/>
+                            <circle cx="50" cy="50" r="30" stroke-width="0.75" stroke-dasharray="2 2"/>
+                            <circle cx="50" cy="50" r="15" stroke-width="1"/>
+                        </svg>
+                    </div>
+                </div>
+
+                <!-- Right Scrollable Timeline Cards -->
+                <div class="lg:col-span-7 space-y-8">
+                    
+                    <!-- Wish Card 1 -->
+                    <div class="glass-panel glass-panel-interactive p-8 rounded-3xl relative border border-white/90">
+                        <span class="font-ui text-[10px] uppercase tracking-[0.3em] text-brand-accent font-semibold">01 / Joy</span>
+                        <h3 class="font-serif text-2xl sm:text-3xl font-normal text-brand-dark mt-2">Unwavering Fulfillment</h3>
+                        <p class="text-brand-muted font-sans text-sm mt-3 leading-relaxed font-light">
+                            May your days be anchored in genuine contentment, effortless laughter, and moments that leave a lasting warmth in your heart.
+                        </p>
+                    </div>
+
+                    <!-- Wish Card 2 -->
+                    <div class="glass-panel glass-panel-interactive p-8 rounded-3xl relative border border-white/90">
+                        <span class="font-ui text-[10px] uppercase tracking-[0.3em] text-brand-accent font-semibold">02 / Growth</span>
+                        <h3 class="font-serif text-2xl sm:text-3xl font-normal text-brand-dark mt-2">Wisdom & Courage</h3>
+                        <p class="text-brand-muted font-sans text-sm mt-3 leading-relaxed font-light">
+                            May every obstacle evolve into quiet wisdom, and may your confidence remain steadfast as you step into new domains.
+                        </p>
+                    </div>
+
+                    <!-- Wish Card 3 -->
+                    <div class="glass-panel glass-panel-interactive p-8 rounded-3xl relative border border-white/90">
+                        <span class="font-ui text-[10px] uppercase tracking-[0.3em] text-brand-accent font-semibold">03 / Harmony</span>
+                        <h3 class="font-serif text-2xl sm:text-3xl font-normal text-brand-dark mt-2">Health & Well-being</h3>
+                        <p class="text-brand-muted font-sans text-sm mt-3 leading-relaxed font-light">
+                            Wishing you sound health, clarity of mind, and the unconditional support of those who hold you dear.
+                        </p>
+                    </div>
+
+                </div>
+
+            </div>
+        </section>
+
+        <!-- EDITORIAL QUOTE SECTION -->
+        <section class="text-center py-12">
+            <div class="glass-panel rounded-[3rem] p-10 sm:p-20 relative overflow-hidden bg-gradient-to-b from-white/80 via-brand-bg/50 to-white/80 border border-white">
+                
+                <!-- Center Floral SVG Emblem -->
+                <svg class="w-12 h-12 text-brand-accent/40 mx-auto mb-8 animate-spin-slow" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="1">
+                    <circle cx="50" cy="50" r="40"/>
+                    <path d="M50,10 Q50,50 90,50 Q50,50 50,90 Q50,50 10,50 Q50,50 50,10 Z"/>
+                </svg>
+
+                <blockquote class="font-serif text-2xl sm:text-4xl md:text-5xl text-brand-dark font-light italic max-w-4xl mx-auto leading-tight">
+                    “In the end, it’s not the years in your life that count. It’s the life, light, and grace in your years.”
+                </blockquote>
+
+                <div class="mt-8 font-ui text-xs uppercase tracking-[0.25em] text-brand-accent font-semibold">
+                    Dedicated to Imam
+                </div>
+            </div>
+        </section>
+
+        <!-- LUXURY FOOTER -->
+        <footer class="pt-16 border-t border-brand-secondary/50 text-center">
+            <div class="flex flex-col items-center justify-center space-y-6">
+                <!-- Monogram -->
+                <div class="w-12 h-12 rounded-full border border-brand-accent/40 flex items-center justify-center">
+                    <span class="font-serif italic text-lg text-brand-accent font-semibold">I</span>
+                </div>
+
+                <p class="font-serif text-xl text-brand-dark italic font-normal">
+                    Happy Birthday, Imam
+                </p>
+
+                <p class="font-ui text-[11px] uppercase tracking-[0.25em] text-brand-muted font-medium">
+                    Crafted with distinction — MMXXVI
+                </p>
+            </div>
+        </footer>
+
+    </main>
+
+    <!-- LIGHTBOX MODAL -->
+    <div id="lightboxModal" class="fixed inset-0 z-[120] bg-brand-dark/80 backdrop-blur-md hidden flex items-center justify-center p-4 sm:p-8 transition-opacity duration-300 opacity-0" onclick="closeLightbox()">
+        <div class="relative max-w-4xl max-h-[90vh] w-full bg-white/10 p-3 sm:p-5 rounded-3xl border border-white/20 glass-panel flex flex-col items-center overflow-hidden" onclick="event.stopPropagation()">
+            <!-- Close Button -->
+            <button onclick="closeLightbox()" class="absolute top-4 right-4 z-20 w-10 h-10 rounded-full bg-black/40 text-white flex items-center justify-center hover:bg-black/70 transition-colors">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+            <img id="lightboxImg" src="" alt="Expanded View" class="max-h-[75vh] w-auto object-contain rounded-2xl shadow-2xl">
+            <p id="lightboxCaption" class="mt-4 font-serif italic text-white text-lg sm:text-2xl text-center"></p>
+        </div>
+    </div>
+
+    <!-- SCRIPT ENGINE -->
+    <script>
+        function openLightbox(src, caption) {
+            const modal = document.getElementById('lightboxModal');
+            const img = document.getElementById('lightboxImg');
+            const cap = document.getElementById('lightboxCaption');
+            
+            img.src = src;
+            cap.textContent = caption || '';
+            
+            modal.classList.remove('hidden');
+            setTimeout(() => {
+                modal.classList.remove('opacity-0');
+            }, 10);
+        }
+
+        function closeLightbox() {
+            const modal = document.getElementById('lightboxModal');
+            modal.classList.add('opacity-0');
+            setTimeout(() => {
+                modal.classList.add('hidden');
+            }, 300);
+        }
+
+        // 1. PRELOADER & INTRO ANIMATION
+        window.addEventListener('DOMContentLoaded', () => {
+            let count = 0;
+            const percentElem = document.getElementById('loader-percent');
+            const preloaderCircle = document.getElementById('preloader-circle');
+            const preloader = document.getElementById('preloader');
+
+            const interval = setInterval(() => {
+                count += Math.floor(Math.random() * 8) + 4;
+                if (count >= 100) {
+                    count = 100;
+                    clearInterval(interval);
+                    
+                    setTimeout(() => {
+                        preloader.style.opacity = '0';
+                        setTimeout(() => {
+                            preloader.style.display = 'none';
+                            // Activate Hero Text Reveal
+                            document.querySelectorAll('.reveal-text-mask').forEach(el => el.classList.add('reveal-active'));
+                            triggerConfettiBurst();
+                        }, 1000);
+                    }, 200);
+                }
+                percentElem.textContent = `${count}%`;
+                if (preloaderCircle) {
+                    const offset = 301.59 - (301.59 * count / 100);
+                    preloaderCircle.style.strokeDashoffset = offset;
+                }
+            }, 60);
+
+            initCanvasBackground();
+            initCustomCursor();
+            init3DTilt();
+            initMagneticButtons();
+            setupAudioTriggers();
+        });
+
+        // 2. CANVAS BACKGROUND (AURORA MESH & AMBIENT DUST PARTICLES)
+        function initCanvasBackground() {
+            const canvas = document.getElementById('ambientCanvas');
+            const ctx = canvas.getContext('2d');
+            let w = canvas.width = window.innerWidth;
+            let h = canvas.height = window.innerHeight;
+
+            window.addEventListener('resize', () => {
+                w = canvas.width = window.innerWidth;
+                h = canvas.height = window.innerHeight;
+            });
+
+            // Particles Array
+            const particles = Array.from({ length: 40 }, () => ({
+                x: Math.random() * w,
+                y: Math.random() * h,
+                r: Math.random() * 2 + 0.5,
+                dx: (Math.random() - 0.5) * 0.4,
+                dy: (Math.random() - 0.5) * 0.4,
+                opacity: Math.random() * 0.5 + 0.2
+            }));
+
+            function render() {
+                ctx.clearRect(0, 0, w, h);
+
+                // Subtle radial light gradient
+                const grad = ctx.createRadialGradient(w/2, h/3, 100, w/2, h/3, w*0.8);
+                grad.addColorStop(0, 'rgba(245, 208, 215, 0.25)');
+                grad.addColorStop(0.6, 'rgba(255, 245, 247, 0.1)');
+                grad.addColorStop(1, 'rgba(255, 245, 247, 0)');
+                ctx.fillStyle = grad;
+                ctx.fillRect(0, 0, w, h);
+
+                // Particles render
+                particles.forEach(p => {
+                    p.x += p.dx;
+                    p.y += p.dy;
+
+                    if (p.x < 0) p.x = w;
+                    if (p.x > w) p.x = 0;
+                    if (p.y < 0) p.y = h;
+                    if (p.y > h) p.y = 0;
+
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                    ctx.fillStyle = `rgba(192, 132, 151, ${p.opacity})`;
+                    ctx.fill();
+                });
+
+                requestAnimationFrame(render);
+            }
+
+            render();
+        }
+
+        // 3. DUAL CUSTOM CURSOR TRAIL
+        function initCustomCursor() {
+            const dot = document.getElementById('cursor-dot');
+            const blur = document.getElementById('cursor-blur');
+
+            let mouseX = window.innerWidth / 2;
+            let mouseY = window.innerHeight / 2;
+            let blurX = mouseX, blurY = mouseY;
+
+            document.addEventListener('mousemove', (e) => {
+                mouseX = e.clientX;
+                mouseY = e.clientY;
+                dot.style.left = `${mouseX}px`;
+                dot.style.top = `${mouseY}px`;
+            });
+
+            function animateCursor() {
+                blurX += (mouseX - blurX) * 0.15;
+                blurY += (mouseY - blurY) * 0.15;
+                blur.style.left = `${blurX}px`;
+                blur.style.top = `${blurY}px`;
+                requestAnimationFrame(animateCursor);
+            }
+            animateCursor();
+
+            // Hover interactions for cursor expansion
+            document.querySelectorAll('a, button, .glass-panel-interactive').forEach(elem => {
+                elem.addEventListener('mouseenter', () => {
+                    blur.style.width = '60px';
+                    blur.style.height = '60px';
+                    blur.style.background = 'rgba(192, 132, 151, 0.15)';
+                    blur.style.borderColor = 'rgba(192, 132, 151, 0.8)';
+                });
+                elem.addEventListener('mouseleave', () => {
+                    blur.style.width = '40px';
+                    blur.style.height = '40px';
+                    blur.style.background = 'rgba(245, 208, 215, 0.2)';
+                    blur.style.borderColor = 'rgba(192, 132, 151, 0.4)';
+                });
+            });
+        }
+
+        // 4. 3D GLASS TILT INTERACTION
+        function init3DTilt() {
+            const cards = document.querySelectorAll('.glass-panel-interactive');
+            cards.forEach(card => {
+                card.addEventListener('mousemove', (e) => {
+                    const rect = card.getBoundingClientRect();
+                    const x = e.clientX - rect.left;
+                    const y = e.clientY - rect.top;
+                    
+                    const centerX = rect.width / 2;
+                    const centerY = rect.height / 2;
+                    
+                    const rotateX = ((y - centerY) / centerY) * -6;
+                    const rotateY = ((x - centerX) / centerX) * 6;
+                    
+                    card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) translateZ(8px)`;
+                });
+
+                card.addEventListener('mouseleave', () => {
+                    card.style.transform = `perspective(1000px) rotateX(0deg) rotateY(0deg) translateZ(0px)`;
+                });
+            });
+        }
+
+        // 5. MAGNETIC BUTTON EFFECT
+        function initMagneticButtons() {
+            const magWrap = document.querySelectorAll('.magnetic-wrap');
+            magWrap.forEach(wrap => {
+                const btn = wrap.querySelector('.magnetic-btn');
+                wrap.addEventListener('mousemove', (e) => {
+                    const rect = wrap.getBoundingClientRect();
+                    const x = e.clientX - rect.left - rect.width / 2;
+                    const y = e.clientY - rect.top - rect.height / 2;
+                    btn.style.transform = `translate(${x * 0.25}px, ${y * 0.25}px)`;
+                });
+                wrap.addEventListener('mouseleave', () => {
+                    btn.style.transform = `translate(0px, 0px)`;
+                });
+            });
+        }
+
+        // 6. TYPEWRITER LETTER REVEAL
+        const letterText = `Dear Imam,
+
+On this distinguished occasion of your birthday, I want to take a quiet moment to honor the exceptional person you are. Your steadfast integrity, calm wisdom, and genuine kindness leave an undeniable impression on everyone fortunate enough to know you.
+
+May this new revolution around the sun bring you closer to every vision you hold, surround you with deep tranquility, and open doors to grand new horizons.
+
+Thank you for being such an inspiring companion on this journey. Today, we celebrate your story, your presence, and your future.
+
+Happy Birthday, Imam! ✨`;
+
+        let letterRevealed = false;
+        function revealLetter() {
+            if (letterRevealed) return;
+            letterRevealed = true;
+
+            const giftContainer = document.getElementById('giftContainer');
+            const letterBody = document.getElementById('letterBody');
+
+            triggerConfettiBurst();
+
+            giftContainer.style.opacity = '0';
+            giftContainer.style.transform = 'scale(0.9)';
+            giftContainer.style.transition = 'all 0.5s ease';
+
+            setTimeout(() => {
+                giftContainer.classList.add('hidden');
+                letterBody.classList.remove('hidden');
+                
+                typeWriter('typewriterText', letterText, 30);
+            }, 500);
+        }
+
+        function typeWriter(id, text, speed) {
+            let i = 0;
+            const elem = document.getElementById(id);
+            elem.innerHTML = '';
+            
+            function type() {
+                if (i < text.length) {
+                    elem.innerHTML += text.charAt(i);
+                    i++;
+                    setTimeout(type, speed);
+                } else {
+                    document.getElementById('letterSignature').classList.remove('opacity-0');
+                }
+            }
+            type();
+        }
+
+        // 7. LUXURY CONFETTI BURST
+        function triggerConfettiBurst() {
+            confetti({
+                particleCount: 80,
+                spread: 70,
+                origin: { y: 0.6 },
+                colors: ['#C08497', '#F5D0D7', '#E8D5B5', '#1F2937'],
+                ticks: 200,
+                gravity: 0.8,
+                scalar: 0.9
+            });
+        }
+
+        // 8. AUDIO PLAYER LOGIC
+        let isSongPlaying = false;
+        const bgSong = document.getElementById('bgSong');
+        const audioBtn = document.getElementById('audioControlBtn');
+        const audioLabel = document.getElementById('audioLabel');
+        const audioPing = document.getElementById('audioPing');
+        const audioDot = document.getElementById('audioDot');
+
+        function playSong() {
+            if (!isSongPlaying) {
+                bgSong.play().then(() => {
+                    isSongPlaying = true;
+                    audioLabel.textContent = "Playing Song";
+                    audioPing.classList.remove('hidden');
+                    audioDot.classList.replace('bg-brand-accent/40', 'bg-brand-accent');
+                }).catch(err => {
+                    console.log("Audio play deferred awaiting interaction");
+                });
+            }
+        }
+
+        function pauseSong() {
+            if (isSongPlaying) {
+                bgSong.pause();
+                isSongPlaying = false;
+                audioLabel.textContent = "Play Song";
+                audioPing.classList.add('hidden');
+                audioDot.classList.replace('bg-brand-accent', 'bg-brand-accent/40');
+            }
+        }
+
+        function toggleSong() {
+            if (isSongPlaying) {
+                pauseSong();
+            } else {
+                playSong();
+            }
+        }
+
+        function setupAudioTriggers() {
+            // Header button toggle
+            audioBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                toggleSong();
+            });
+
+            // Play on first touch/click anywhere on page
+            const handleFirstUserInteraction = () => {
+                if (!isSongPlaying) {
+                    playSong();
+                }
+                document.removeEventListener('click', handleFirstUserInteraction);
+                document.removeEventListener('touchstart', handleFirstUserInteraction);
+            };
+
+            document.addEventListener('click', handleFirstUserInteraction);
+            document.addEventListener('touchstart', handleFirstUserInteraction);
+        }
+
+        // 9. SMOOTH SCROLL UTILITY
+        function smoothScroll(targetId) {
+            const elem = document.getElementById(targetId);
+            if (elem) {
+                elem.scrollIntoView({ behavior: 'smooth' });
+            }
+        }
+
+        // Initialize Lucide Icons
+        lucide.createIcons();
+    </script>
+</body>
+</html>
